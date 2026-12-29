@@ -125,6 +125,7 @@ The setup puts skills in `~/.claude/skills` and `~/.agents/skills`. Agent Reach 
 
 - "Read only" is an instruction to the agent, not a lock. OpenCLI also has commands that post or change things, so keep your agent's permission prompts on.
 - Reddit needs its window to be open, minimized or not, and one login by you. With the window closed, Agent Reach uses a hidden browser, which Reddit blocked in the test (HTTP 403). Semantic Scholar limits how often you can ask without a free key.
+- X (Twitter) has not worked in testing yet. The login was saved, but every search timed out on a laptop with its processor at 100%. Reddit, which had worked before, timed out then too.
 - Patents have no tool of their own here. The agent uses normal web search for them.
 - The macOS and Linux script has only been checked for syntax, not run.
 - The tools are always installed in their latest version. Tested with Agent Reach 1.6.3, OpenCLI 2.2.0 and Last30Days 5.1.2.
@@ -137,6 +138,8 @@ The setup puts skills in `~/.claude/skills` and `~/.agents/skills`. Agent Reach 
 | `agent-reach` is not found | Run `uv tool update-shell` and open a new terminal |
 | Agent Reach prints Chinese text | Normal. Its developer writes some messages only in Chinese. The setup switches its agent instructions to English, but it has no setting for the rest. Look for `"ok": true` |
 | Reddit says "blocked by network security" | On Windows run `skills\internet-research\scripts\reddit-window.ps1`, elsewhere `agent-reach login reddit`, and search again. If it is still blocked, wait and do not keep retrying |
+| Reddit or X says `TIMEOUT` | The computer is probably too busy. Plug in the charger, close other heavy programs, wait for antivirus scans to finish, and try once more |
+| The window shows a login page although you are signed in | Ignore it. Agent Reach opens its window with a command called `login`, which always loads that page |
 | Semantic Scholar says 429 | Wait a minute, or set `SEMANTIC_SCHOLAR_API_KEY` ([free key](https://www.semanticscholar.org/product/api)) |
 | The installer rates Last30Days "Critical" | Snyk flags it mainly because the project hides some developer scripts from scanners. Those files were read on 30 December 2026 and held no secrets or harmful code. Decide for yourself before installing |
 | `pip install agent-reach` gives something else | That package belongs to another project. Use the setup script |
