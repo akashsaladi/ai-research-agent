@@ -100,7 +100,7 @@ agent-reach add reddit
 agent-reach login reddit
 ```
 
-A window opens and you log in yourself. `twitter`, `instagram`, `facebook` and `linkedin` work the same way. Agent Reach calls X, Instagram and Facebook experimental. `agent-reach logout reddit` removes the login.
+A window opens and you log in yourself. For Reddit, leave that window open while you research. `twitter`, `instagram`, `facebook` and `linkedin` work the same way. Agent Reach calls X, Instagram and Facebook experimental. `agent-reach logout reddit` removes the login.
 
 To let the agent use Chrome itself, make a separate Chrome profile called "AI Research" and install the [OpenCLI extension](https://chromewebstore.google.com/detail/opencli/ildkmabpimmkaediidaifkhjpohdnifk) only there. The extension can read and control **every page in its profile**, so keep banking, email and personal accounts out of it.
 
@@ -120,7 +120,7 @@ The setup puts skills in `~/.claude/skills` and `~/.agents/skills`. Agent Reach 
 ## Limitations
 
 - "Read only" is an instruction to the agent, not a lock. OpenCLI also has commands that post or change things, so keep your agent's permission prompts on.
-- Reddit blocked the tools on the test network with "blocked by network security" (HTTP 403), both without a login and after logging in with a spare account. It may work on another network. Semantic Scholar limits how often you can ask without a free key.
+- Reddit works only while its login window is open. With the window closed, Agent Reach uses a hidden browser, which Reddit blocked in the test (HTTP 403). Semantic Scholar limits how often you can ask without a free key.
 - Patents have no tool of their own here. The agent uses normal web search for them.
 - The macOS and Linux script has only been checked for syntax, not run.
 - The tools are always installed in their latest version. Tested with Agent Reach 1.6.3, OpenCLI 2.2.0 and Last30Days 5.1.2.
@@ -132,7 +132,7 @@ The setup puts skills in `~/.claude/skills` and `~/.agents/skills`. Agent Reach 
 |---|---|
 | `agent-reach` is not found | Run `uv tool update-shell` and open a new terminal |
 | Agent Reach answers in Chinese | Open a new terminal, so that `AGENT_REACH_LANG=en` from the setup is used |
-| Reddit says "blocked by network security" | Logging in again does not help. Wait, or try another network. Do not keep retrying |
+| Reddit says "blocked by network security" | Run `agent-reach login reddit` and leave the window open while the agent works. If it is still blocked, wait and do not keep retrying |
 | Semantic Scholar says 429 | Wait a minute, or set `SEMANTIC_SCHOLAR_API_KEY` ([free key](https://www.semanticscholar.org/product/api)) |
 | The installer rates Last30Days "Critical" | Snyk flags it mainly because the project hides some developer scripts from scanners. Those files were read on 30 December 2026 and held no secrets or harmful code. Decide for yourself before installing |
 | `pip install agent-reach` gives something else | That package belongs to another project. Use the setup script |
