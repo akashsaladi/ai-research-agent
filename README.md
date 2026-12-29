@@ -120,7 +120,7 @@ The setup puts skills in `~/.claude/skills` and `~/.agents/skills`. Agent Reach 
 ## Limitations
 
 - "Read only" is an instruction to the agent, not a lock. OpenCLI also has commands that post or change things, so keep your agent's permission prompts on.
-- Reddit refused searches without a login on the test network, and Semantic Scholar limits how often you can ask without a free key.
+- Reddit blocked the tools on the test network with "blocked by network security" (HTTP 403), both without a login and after logging in with a spare account. It may work on another network. Semantic Scholar limits how often you can ask without a free key.
 - Patents have no tool of their own here. The agent uses normal web search for them.
 - The macOS and Linux script has only been checked for syntax, not run.
 - The tools are always installed in their latest version. Tested with Agent Reach 1.6.3, OpenCLI 2.2.0 and Last30Days 5.1.2.
@@ -132,6 +132,7 @@ The setup puts skills in `~/.claude/skills` and `~/.agents/skills`. Agent Reach 
 |---|---|
 | `agent-reach` is not found | Run `uv tool update-shell` and open a new terminal |
 | Agent Reach answers in Chinese | Open a new terminal, so that `AGENT_REACH_LANG=en` from the setup is used |
+| Reddit says "blocked by network security" | Logging in again does not help. Wait, or try another network. Do not keep retrying |
 | Semantic Scholar says 429 | Wait a minute, or set `SEMANTIC_SCHOLAR_API_KEY` ([free key](https://www.semanticscholar.org/product/api)) |
 | The installer rates Last30Days "Critical" | Snyk flags it mainly because the project hides some developer scripts from scanners. Those files were read on 30 December 2026 and held no secrets or harmful code. Decide for yourself before installing |
 | `pip install agent-reach` gives something else | That package belongs to another project. Use the setup script |
