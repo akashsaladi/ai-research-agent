@@ -5,7 +5,9 @@ import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-const LIMIT = 45_000;
+const LIMIT = 60_000;
+// More at once makes slow laptops miss the limit.
+const AT_ONCE = 4;
 const home = homedir();
 const engine = join(home, '.agents', 'skills', 'last30days', 'scripts', 'last30days.py');
 const env = { ...process.env, AGENT_REACH_LANG: 'en', PYTHONUTF8: '1' };
@@ -27,8 +29,7 @@ function run(command) {
   });
 }
 
-function answer({ out, late }) {
-  if (late) return { ok: false, note: 'no answer in time' };
+function answer({ out }) {
   let j;
   try { j = JSON.parse(out); } catch { return { ok: false, note: 'unexpected answer' }; }
   const found = j.items ?? j.data ?? [];
@@ -60,17 +61,27 @@ const tests = [
 ];
 const skills = ['internet-research', 'agent-reach', 'opencli-usage', 'opencli-browser', 'last30days'];
 
-const rows = await Promise.all(tests.map(async ([kind, name, command, read]) => ({ kind, name, ...read(await run(command)) })));
+const rows = [];
+const queue = tests.entries();
+console.log('Checking, this can take two minutes...\n');
+await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+  for (const [i, [kind, name, command, read]] of queue) {
+    const r = await run(command);
+    rows[i] = { kind, name, late: r.late, ...(r.late ? { ok: false, note: 'no answer in time' } : read(r)) };
+  }
+}));
 for (const s of skills) {
   const missing = [['Claude Code', '.claude'], ['Codex', '.agents']].filter(([, d]) => !existsSync(join(home, d, 'skills', s, 'SKILL.md'))).map(([n]) => n);
   rows.push({ kind: 'Skill', name: s, ok: !missing.length, note: missing.length ? `missing for ${missing.join(' and ')}` : 'Claude Code and Codex' });
 }
 if (existsSync(engine)) {
   const r = await run(`uv run --no-project --python ">=3.12" python "${engine}" --diagnose`);
-  rows.push({ kind: 'Tool', name: 'Last30Days', ok: r.code === 0, note: r.code === 0 ? 'engine starts' : 'engine does not start' });
+  rows.push({ kind: 'Tool', name: 'Last30Days', late: r.late, ok: r.code === 0, note: r.late ? 'no answer in time' : r.code === 0 ? 'engine starts' : 'engine does not start' });
 }
 
 for (const r of rows) console.log(`${r.ok ? 'OK  ' : '--  '} ${r.kind.padEnd(8)} ${r.name.padEnd(18)} ${r.note}`);
 const bad = rows.filter((r) => !r.ok && (r.kind === 'Tool' || r.kind === 'Skill'));
-console.log(bad.length ? `\nRun the setup again. Missing: ${bad.map((r) => r.name).join(', ')}` : '\nThe tools and skills are in place. A source marked -- may be down, limiting requests, or need a login.');
+const slow = rows.filter((r) => r.late).length;
+if (slow > 3) console.log(`\n${slow} checks got no answer in time. The computer or the connection may be busy: try again before changing anything.`);
+else console.log(bad.length ? `\nRun the setup again. Problem with: ${bad.map((r) => r.name).join(', ')}` : '\nThe tools and skills are in place. A source marked -- may be down, limiting requests, or need a login.');
 process.exitCode = bad.length ? 1 : 0;
