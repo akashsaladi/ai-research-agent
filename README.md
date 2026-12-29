@@ -111,6 +111,7 @@ ai-research-agent/
 ├── setup.ps1                          setup for Windows
 ├── setup.sh                           setup for macOS and Linux
 ├── check.mjs                          tries every tool and source
+├── LICENSE                            MIT
 └── skills/internet-research/SKILL.md  how the agent should research
 ```
 
@@ -145,4 +146,4 @@ The setup puts skills in `~/.claude/skills` and `~/.agents/skills`. Agent Reach 
 
 ## License
 
-No license chosen yet. Please ask before reusing it.
+[MIT](LICENSE)
