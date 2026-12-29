@@ -1,4 +1,5 @@
-# Opens Agent Reach's own Chrome window for Reddit and keeps it minimized, so it does not get in the way.
+# Opens Agent Reach's own Chrome window and keeps it minimized, so it does not get in the way.
+# Reddit, X and the other sites with a login all use this one window.
 # Reddit refuses hidden (headless) browsers. This is the normal window, with the login already saved in it.
 # Run it before Reddit searches. It does nothing if the window is already open.
 #   powershell -ExecutionPolicy Bypass -File reddit-window.ps1
@@ -7,10 +8,18 @@ param([switch]$Keep)
 $ErrorActionPreference = 'Stop'
 $env:AGENT_REACH_LANG = 'en'
 
-function Get-ReachChrome {
-    Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" |
-        Where-Object { $_.CommandLine -match '\.agent-reach[\\/]browser[\\/]profile' -and $_.CommandLine -notmatch '--type=' } |
-        Select-Object -First 1
+# Chrome can still be closing, so its process says little. Agent Reach knows.
+function Get-State { agent-reach browser status | Out-String }
+# Agent Reach can lose track of its own browser and then refuses to close it. This closes that one, and only that one.
+function Close-LostBrowser {
+    $own = Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" |
+        Where-Object { $_.CommandLine -match '\.agent-reach[\\/]browser[\\/]profile' -and $_.CommandLine -notmatch '--type=' }
+    if (-not $own) { return }
+    $python = Join-Path (uv tool dir) 'agent-reach\Scripts\python.exe'
+    # Asking Chrome to close lets it save the logins first.
+    if (Test-Path $python) { & $python -c "from agent_reach.runtime import cdp; cdp.call('Browser.close')" 2>$null | Out-Null }
+    $own | ForEach-Object { Wait-Process -Id $_.ProcessId -Timeout 15 -ErrorAction SilentlyContinue }
+    $own | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 }
 function Test-Keeper { $m = $null; $on = [Threading.Mutex]::TryOpenExisting('Local\ReachWindowKeeper', [ref]$m); if ($m) { $m.Dispose() }; $on }
 
@@ -93,13 +102,20 @@ if (-not (Test-Keeper)) {
     Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Keep"
     for ($i = 0; $i -lt 50 -and -not (Test-Keeper); $i++) { Start-Sleep -Milliseconds 200 }
 }
-$chrome = Get-ReachChrome
-if ($chrome -and $chrome.CommandLine -notmatch '--headless') { Write-Host 'The Reddit window is already open.'; exit 0 }
+$state = Get-State
+if ($state -match '"running": true' -and $state -match '"headless": false' -and $state -match '"opencli_connected": true') { Write-Host 'The window is already open.'; exit 0 }
 
-$answer = agent-reach login reddit | Out-String
+# A hidden one has to be gone first, or its port is still taken.
+if ($state -match '"running": true' -and (agent-reach browser stop | Out-String) -notmatch '"result": true') { Close-LostBrowser }
+foreach ($try in 1, 2) {
+    Start-Sleep -Seconds 3
+    $answer = agent-reach login reddit | Out-String
+    if ($answer -match '"ok": true') { break }
+}
 if ($answer -notmatch '"ok": true') { Write-Host $answer; exit 1 }
 for ($i = 0; $i -lt 30; $i++) {
-    if ((agent-reach browser status | Out-String) -match '"opencli_connected": true') { Write-Host 'The Reddit window is open and minimized.'; exit 0 }
+    $state = Get-State
+    if ($state -match '"headless": false' -and $state -match '"opencli_connected": true') { Write-Host 'The window is open and minimized.'; exit 0 }
     Start-Sleep -Milliseconds 500
 }
 Write-Host 'The window opened, but OpenCLI is not connected to it. Run: agent-reach browser status'
