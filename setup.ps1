@@ -61,7 +61,7 @@ Invoke-Step 'Last30Days skill' { npx -y skills add mvanhorn/last30days-skill -g 
 Invoke-Step 'internet-research skill' {
     foreach ($root in "$env:USERPROFILE\.claude\skills", "$env:USERPROFILE\.agents\skills") {
         New-Item -ItemType Directory -Force "$root\internet-research" | Out-Null
-        Copy-Item "$PSScriptRoot\skills\internet-research\SKILL.md" "$root\internet-research\SKILL.md" -Force
+        Copy-Item "$PSScriptRoot\skills\internet-research\*" "$root\internet-research" -Recurse -Force
         Write-Host "  $root\internet-research"
     }
 }

@@ -50,7 +50,7 @@ step 'Last30Days skill' npx -y skills add mvanhorn/last30days-skill -g -a claude
 copy_skill() {
   local root
   for root in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
-    mkdir -p "$root/internet-research" && cp skills/internet-research/SKILL.md "$root/internet-research/SKILL.md" || return 1
+    mkdir -p "$root/internet-research" && cp -R skills/internet-research/. "$root/internet-research/" || return 1
     echo "  $root/internet-research"
   done
 }
