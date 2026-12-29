@@ -135,7 +135,7 @@ The setup puts skills in `~/.claude/skills` and `~/.agents/skills`. Agent Reach 
 | Problem | Fix |
 |---|---|
 | `agent-reach` is not found | Run `uv tool update-shell` and open a new terminal |
-| Agent Reach answers in Chinese | Open a new terminal, so that `AGENT_REACH_LANG=en` from the setup is used |
+| Agent Reach prints Chinese text | Normal. Its developer writes some messages only in Chinese. The setup switches its agent instructions to English, but it has no setting for the rest. Look for `"ok": true` |
 | Reddit says "blocked by network security" | On Windows run `skills\internet-research\scripts\reddit-window.ps1`, elsewhere `agent-reach login reddit`, and search again. If it is still blocked, wait and do not keep retrying |
 | Semantic Scholar says 429 | Wait a minute, or set `SEMANTIC_SCHOLAR_API_KEY` ([free key](https://www.semanticscholar.org/product/api)) |
 | The installer rates Last30Days "Critical" | Snyk flags it mainly because the project hides some developer scripts from scanners. Those files were read on 30 December 2026 and held no secrets or harmful code. Decide for yourself before installing |
